@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#06090c" />
+<meta name="description" content="云息阁 —— 随呼吸流动、随情绪自适应的沉浸式数字放松空间" />
+<title>云息阁 · 云间息念</title>
+<link rel="icon" href="MistRest.png" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+<canvas id="sceneCanvas" aria-hidden="true"></canvas>
+<div class="atmos-grain" aria-hidden="true"></div>
+<div class="atmos-vignette" aria-hidden="true"></div>
+
+<!-- ── 一 · 入阁 ────────────────────────────────────────── -->
+<section class="screen screen--welcome" id="screenWelcome" aria-label="入阁" tabindex="-1" data-active>
+  <div class="welcome">
+    <div class="welcome__left">
+      <span class="eyebrow reveal" style="--d:0">MIST · REST</span>
+      <h1 class="brand reveal" style="--d:1">
+        <span class="brand__word">云息阁</span>
+      </h1>
+      <p class="brand-sub reveal" style="--d:2">云间息念　慢赴清宁</p>
+      <p class="brand-note reveal" style="--d:3">
+        说一句此刻的心情，为你铺开一段随呼吸流动的<br class="pc-only" />画面、声音与光影。
+      </p>
+      <div class="welcome__foot reveal" style="--d:4">
+        <p class="disclaimer">
+          <span class="disclaimer__line">本产品为氛围放松辅助工具，不构成医疗建议。</span>
+          <span class="disclaimer__line">如有严重情绪困扰，请及时联系正规心理机构。</span>
+        </p>
+        <div class="foot-actions">
+          <button class="ghost-btn" id="btnGuide" type="button">如何使用</button>
+          <button class="ghost-btn" id="btnRecords" type="button">静息录</button>
+          <button class="ghost-btn" id="btnPresets" type="button">我的氛围</button>
+          <button class="ghost-btn toggle-btn" id="btnLightMode" type="button" aria-pressed="false">光敏模式</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="welcome__right reveal" style="--d:2">
+      <span class="eyebrow">SELECT A MODE</span>
+      <div class="mode-list" id="modeList"></div>
+      <p class="mode-hint">不必想太多，先选一个。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── 二 · 自定义参数 ─────────────────────────────────── -->
+<section class="screen screen--custom" id="screenCustom" aria-label="自定义参数" tabindex="-1">
+  <div class="custom">
+    <header class="custom__head">
+      <span class="eyebrow">CUSTOM</span>
+      <h2 class="custom__title">自定此间</h2>
+      <p class="custom__hint">先定下时长与浓淡，再描述此刻的心情。</p>
+    </header>
+
+    <div class="custom__grid" id="customGrid"></div>
+
+    <div class="custom__foot">
+      <button class="ghost-btn" id="btnCustomBack" type="button">返回</button>
+      <button class="primary-btn" id="btnCustomNext" type="button">继续</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── 三 · 情绪输入 ───────────────────────────────────── -->
+<section class="screen screen--mood" id="screenMood" aria-label="情绪输入" tabindex="-1">
+  <div class="mood">
+    <header class="mood__head">
+      <span class="eyebrow" id="moodModeLabel">睡前助眠</span>
+      <h2 class="mood__title">此刻，你是什么天气</h2>
+      <p class="mood__hint">选一个，或写一句。也可以什么都不说。</p>
+    </header>
+
+    <div class="mood-grid" id="moodGrid" role="group" aria-label="情绪选择"></div>
+
+    <div class="mood-line">
+      <input id="moodText" type="text" maxlength="40" autocomplete="off"
+             placeholder="例如：脑子停不下来，心里有点慌" aria-label="用一句话描述此刻" />
+      <button class="enter-btn" id="btnEnter" type="button">
+        <span>入　阁</span>
+      </button>
+    </div>
+
+    <div class="mood-preview" id="moodPreview">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="moodPreviewText">将为你铺开 · 晚风海边</span>
+    </div>
+
+    <div class="mood__foot">
+      <button class="ghost-btn" id="btnSkip" type="button">跳过，直接入阁</button>
+      <button class="ghost-btn" id="btnBackHome" type="button">返回</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── 四 · 沉浸主界面 ─────────────────────────────────── -->
+<section class="screen screen--space" id="screenSpace" aria-label="沉浸空间" tabindex="-1">
+  <header class="hud">
+    <div class="hud__left">
+      <h2 class="hud-scene" id="hudScene">——</h2>
+      <p class="hud-meta" id="hudMeta">—</p>
+    </div>
+    <div class="hud__right">
+      <span class="hud-timer" id="hudTimer">--:--</span>
+      <span class="hud-fade" id="hudFade" role="status" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <div class="breath" id="breath">
+    <p class="sr-only" id="breathA11y">呼吸引导：吸气 4 秒，屏息 2 秒，呼气 6 秒</p>
+    <div class="breath__ring" id="breathRing" aria-hidden="true">
+      <span class="breath__glow" aria-hidden="true"></span>
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <circle class="b-line" cx="120" cy="120" r="96" />
+        <circle class="b-line b-line--inner" cx="120" cy="120" r="74" />
+      </svg>
+    </div>
+    <div class="breath__label" id="breathLabel">吸</div>
+    <div class="breath__bar"><i id="breathBar"></i></div>
+  </div>
+
+  <div class="narrative" id="narrative" role="status" aria-live="polite"></div>
+
+  <div class="dock" id="dock" role="toolbar" aria-label="控制面板">
+    <button class="dock-btn" id="btnSound" type="button" aria-pressed="true" data-tip="声音">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5V6.5L7 10H4z"/><path d="M16.2 9.4a4 4 0 010 5.2"/><path d="M18.8 7a7.6 7.6 0 010 10"/></svg>
+      <span>声音</span>
+    </button>
+    <button class="dock-btn" id="btnBreath" type="button" aria-pressed="true" data-tip="呼吸引导">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.4"/></svg>
+      <span>呼吸</span>
+    </button>
+    <button class="dock-btn" id="btnTune" type="button" data-tip="微调" aria-expanded="false" aria-controls="panel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h9M17 17h3"/><circle cx="16" cy="7" r="1.6"/><circle cx="10" cy="12" r="1.6"/><circle cx="15" cy="17" r="1.6"/></svg>
+      <span>微调</span>
+    </button>
+    <button class="dock-btn" id="btnScene" type="button" data-tip="换境" aria-expanded="false" aria-controls="sheet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5C8 9 13 6.8 20 6.8c-.8 7-4.6 11.4-10.4 11.4-3.2 0-5.6-1-5.6-2.7z"/><path d="M4.5 15.5c2.6-2.4 6-4.3 10-5.3"/></svg>
+      <span>换境</span>
+    </button>
+    <button class="dock-btn" id="btnTimer" type="button" data-tip="定时" aria-expanded="false" aria-controls="sheet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6M9.5 3.5h5"/></svg>
+      <span>定时</span>
+    </button>
+    <button class="dock-btn" id="btnLeave" type="button" data-tip="离开">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5H5v15h4.5"/><path d="M14.5 8l4 4-4 4M18.5 12H9"/></svg>
+      <span>离开</span>
+    </button>
+  </div>
+
+  <div class="panel" id="panel" role="region" aria-label="微调面板" tabindex="-1" aria-hidden="true" inert>
+    <div class="panel__head">
+      <span class="panel__title">微　调</span>
+      <button class="icon-btn" id="btnPanelClose" type="button">收起</button>
+    </div>
+    <div class="panel__grid" id="panelGrid"></div>
+    <div class="panel__foot">
+      <button class="ghost-btn" id="btnSavePreset" type="button">存下此刻</button>
+      <button class="ghost-btn toggle-btn" id="btnNarrative" type="button" aria-pressed="true">引导叙事</button>
+      <button class="ghost-btn" id="btnRegenerate" type="button">让 AI 重新调息</button>
+      <button class="ghost-btn toggle-btn" id="btnLightMode2" type="button" aria-pressed="false">光敏模式</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="选项" tabindex="-1" aria-hidden="true" inert>
+    <div class="sheet__inner" id="sheetInner"></div>
+  </div>
+</section>
+
+<!-- ── 五 · 结束自评 ───────────────────────────────────── -->
+<section class="screen screen--end" id="screenEnd" aria-label="结束自评" tabindex="-1">
+  <div class="end">
+    <span class="eyebrow">SESSION CLOSED</span>
+    <h2 class="end__title">此间已成</h2>
+    <p class="end__meta" id="endMeta">—</p>
+    <p class="end__ask">此刻，松了几分</p>
+    <div class="rating" id="rating" role="group" aria-label="放松程度 1 到 5"></div>
+    <p class="rating-hint" id="ratingHint">不必勉强，如实即可</p>
+    <div class="end__actions">
+      <button class="primary-btn" id="btnSaveSession" type="button">存下此刻</button>
+      <button class="ghost-btn" id="btnDiscard" type="button">不留了</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── 六 · 静息录 ─────────────────────────────────────── -->
+<section class="screen screen--records" id="screenRecords" aria-label="静息录" tabindex="-1">
+  <div class="records">
+    <header class="records__head">
+      <div>
+        <span class="eyebrow">JOURNAL</span>
+        <h2 class="records__title">静息录</h2>
+      </div>
+      <button class="ghost-btn" id="btnRecordsBack" type="button">返回</button>
+    </header>
+    <p class="records__note">记录存于本机，并同步一份匿名留档到服务端（仅有场景、时长与自评，不含任何情绪文字），免登录。累计 3 次自评后，下一场氛围会依记录微调。</p>
+    <div class="chart" id="recordsChart"></div>
+    <ul class="record-list" id="recordsList"></ul>
+    <button class="ghost-btn danger" id="btnClearRecords" type="button">清除全部记录</button>
+  </div>
+</section>
+
+<!-- ── 七 · 我的氛围 ───────────────────────────────────── -->
+<section class="screen screen--records" id="screenPresets" aria-label="我的氛围" tabindex="-1">
+  <div class="records">
+    <header class="records__head">
+      <div>
+        <span class="eyebrow">MY ATMOSPHERES</span>
+        <h2 class="records__title">我的氛围</h2>
+      </div>
+      <button class="ghost-btn" id="btnPresetsBack" type="button">返回</button>
+    </header>
+    <p class="records__note">存下喜欢的场景、浓淡与呼吸节奏，下次一键回到这里。</p>
+    <ul class="preset-list" id="presetList"></ul>
+  </div>
+</section>
+
+<!-- ── 八 · 如何使用 ───────────────────────────────────── -->
+<section class="screen screen--records" id="screenGuide" aria-label="如何使用" tabindex="-1">
+  <div class="records">
+    <header class="records__head">
+      <div>
+        <span class="eyebrow">HOW IT WORKS</span>
+        <h2 class="records__title">如何使用</h2>
+      </div>
+      <button class="ghost-btn" id="btnGuideBack" type="button">返回</button>
+    </header>
+    <p class="records__note">四步，把呼吸放慢。不需要准备什么。</p>
+    <ol class="guide-steps">
+      <li>
+        <h3>选时段</h3>
+        <p>快速放松、午休静息、睡前助眠，或自定义时长与浓淡。拿不准就选睡前助眠。</p>
+      </li>
+      <li>
+        <h3>说此刻</h3>
+        <p>点一个情绪，或写一句话；不想说也可以直接跳过，场景会自己铺开。</p>
+      </li>
+      <li>
+        <h3>跟着呼吸</h3>
+        <p>入阁后跟随圆环的「吸—屏—呼」。底部浮条可调声音、呼吸、微调、换境与定时。</p>
+      </li>
+      <li>
+        <h3>留一个评分</h3>
+        <p>结束时如实给 1–5 分。累计 3 次后，下一场会依记录把画面与节奏调得更贴合你。</p>
+      </li>
+    </ol>
+    <p class="guide-tip">微调里可开「引导叙事」「光敏模式」，也可「存下此刻」到我的氛围。所有记录只留在本机。</p>
+  </div>
+</section>
+
+<footer class="site-foot" id="siteFoot">©2026 明 云息阁 版权所有</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/scenes.js"></script>
+<script src="assets/js/audio.js"></script>
+<script src="assets/js/renderer.js"></script>
+<script src="assets/js/records.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

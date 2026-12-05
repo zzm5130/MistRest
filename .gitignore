@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 本地数据（含个人会话记录，不入库）
+server/*.db
+server/*.db-journal
+*.sqlite3
+
+# 环境变量
+.env
+.env.*
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 本地临时产物
+.screenshots/
+.trae-html-share-packages/
+_archive/
+nohup.out
