@@ -1,16 +1,11 @@
-<p align="center">
-  <img src="MistRest.png" width="96" alt="云息阁 logo">
-</p>
+# 云息阁 · MistRest
 
-<h1 align="center">云息阁 · MistRest</h1>
 
-<p align="center">说一句此刻的心情，让 AI 为你铺开一处可以呼吸的地方。</p>
+> 说一句此刻的心情，让 AI 为你铺开一处可以呼吸的地方。
 
-<p align="center">
-  <code>Flask</code> · <code>原生 HTML/CSS/JS</code> · <code>Canvas 2D</code> · <code>Web Audio</code> · <code>SQLite</code> · <code>DeepSeek</code>
-</p>
+`Flask` · `原生 HTML/CSS/JS` · `Canvas 2D` · `Web Audio` · `SQLite` · `DeepSeek`
 
-> **免责声明**：本项目是氛围放松辅助工具，不构成任何医疗建议，也不用于诊断或治疗。如有严重情绪困扰，请及时联系正规心理机构。
+**免责声明**：本项目是氛围放松辅助工具，不构成任何医疗建议，也不用于诊断或治疗。如有严重情绪困扰，请及时联系正规心理机构。
 
 ---
 
@@ -61,8 +56,6 @@ export DEEPSEEK_API_KEY="sk-..."
 ```bash
 python server/app.py
 ```
-
-打开 <http://127.0.0.1:8000>。
 
 首次启动会自动在 `server/yunxige.db` 建表，无需手动初始化。
 
@@ -154,6 +147,13 @@ curl -X POST http://127.0.0.1:8000/api/atmosphere/parse \
 
 ## 开源协议
 
-[MIT](LICENSE) © 2026 Yunxige (云息阁) contributors
+本项目采用 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）。
+
+你可以自由使用、修改与分发，但衍生作品需同样以 AGPL-3.0 开源；**若把本项目部署成网络服务供他人使用，也需要公开修改后的完整源码**。如需闭源商用授权，请与作者联系。
+
+## 联系作者
+
+- 邮箱：zzm5130@zhangxiaoju.site
+- 项目交流、二次创作、商用授权，都欢迎邮件联系。
 
 欢迎提 Issue 与 PR。如果你用它做了二次创作，期待在 B 站看到你的作品。
